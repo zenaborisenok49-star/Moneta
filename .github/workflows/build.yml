@@ -1,0 +1,33 @@
+name: Build Godot 4 Game
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  export-windows:
+    name: Windows Build
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.2.2
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Export Templates
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates
+          mv /root/.local/share/godot/export_templates/* ~/.local/share/godot/export_templates/ || true
+
+      - name: Create Build Folder
+        run: mkdir -p build
+
+      - name: Export Windows EXE
+        run: godot --headless --verbose --export-release "Windows Desktop" build/3D_Explorer.exe
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3D-Explorer-Windows
+          path: build/
