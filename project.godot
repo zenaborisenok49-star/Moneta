@@ -8,7 +8,12 @@ config/features=PackedStringArray("4.2", "GL Compatibility")
 [display]
 window/size/viewport_width=854
 window/size/viewport_height=480
+window/size/mode=3
+window/stretch/mode="viewport"
+window/stretch/aspect="expand"
+window/vsync/vsync_mode=0
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
 anti_aliasing/quality/msaa_3d=0
+scaling_3d/scale=0.5
