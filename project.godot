@@ -3,12 +3,12 @@ config_version=5
 [application]
 config/name="3D Explorer"
 run/main_scene="res://main.tscn"
-config/features=PackedStringArray("4.2", "Forward Plus")
+config/features=PackedStringArray("4.2", "GL Compatibility")
 
 [display]
-window/size/viewport_width=1280
-window/size/viewport_height=720
+window/size/viewport_width=854
+window/size/viewport_height=480
 
 [rendering]
-renderer/rendering_method="forward_plus"
-anti_aliasing/quality/msaa_3d=2
+renderer/rendering_method="gl_compatibility"
+anti_aliasing/quality/msaa_3d=0
