@@ -5,35 +5,56 @@ var total_coins := 0
 
 @onready var score_label: Label = $UI/ScoreLabel
 @onready var sun: DirectionalLight3D = $Sun
+var fps_label: Label
 
 func _ready() -> void:
+	Engine.max_fps = 0
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	
 	sun.rotation_degrees = Vector3(-40, 35, 0)
 	sun.light_color = Color(1.0, 0.88, 0.7)
-	sun.light_energy = 2.0
+	sun.light_energy = 1.5
+	
+	fps_label = Label.new()
+	fps_label.position = Vector2(20, 60)
+	fps_label.add_theme_font_size_override("font_size", 20)
+	$UI.add_child(fps_label)
+	
+	$UI/Hint.text = "WASD — ход | SHIFT — бег | SPACE — прыжок | F11 — экран | 1,2,3 — качество"
+	
 	_build_world()
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F11:
+			var mode = DisplayServer.window_get_mode()
+			if mode == DisplayServer.WINDOW_MODE_FULLSCREEN:
+				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+			else:
+				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		elif event.keycode == KEY_1:
+			get_viewport().scaling_3d_scale = 0.25
+		elif event.keycode == KEY_2:
+			get_viewport().scaling_3d_scale = 0.50
+		elif event.keycode == KEY_3:
+			get_viewport().scaling_3d_scale = 1.00
+
+func _process(_delta: float) -> void:
+	var scale_pct = int(get_viewport().scaling_3d_scale * 100)
+	fps_label.text = "FPS: %d | Разрешение: %d%%" % [Engine.get_frames_per_second(), scale_pct]
 
 func _build_world() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
 	
-	# --- Материалы ---
 	var box_mat := StandardMaterial3D.new()
 	box_mat.albedo_color = Color(0.75, 0.28, 0.28)
-	box_mat.metallic = 0.3
-	box_mat.roughness = 0.45
-	box_mat.emission_enabled = true
-	box_mat.emission = Color(0.15, 0.04, 0.04)
-	box_mat.emission_energy_multiplier = 0.6
+	box_mat.roughness = 0.8
 	
 	var coin_mat := StandardMaterial3D.new()
 	coin_mat.albedo_color = Color(1.0, 0.85, 0.2)
-	coin_mat.metallic = 1.0
-	coin_mat.roughness = 0.15
-	coin_mat.emission_enabled = true
-	coin_mat.emission = Color(1.0, 0.7, 0.1)
-	coin_mat.emission_energy_multiplier = 3.5
+	coin_mat.roughness = 0.3
 	
-	# --- Ящики-препятствия ---
 	for i in range(14):
 		var body := StaticBody3D.new()
 		var mesh := MeshInstance3D.new()
@@ -53,19 +74,19 @@ func _build_world() -> void:
 		body.position = Vector3(rng.randf_range(-22, 22), size.y / 2.0, rng.randf_range(-22, 22))
 		add_child(body)
 	
-	# --- Монеты ---
 	var coin_script := load("res://coin.gd")
+	var shared_sphere := SphereMesh.new()
+	shared_sphere.radius = 0.35
+	shared_sphere.height = 0.7
+	shared_sphere.radial_segments = 12
+	shared_sphere.rings = 6
+	
 	for i in range(12):
 		var coin := Area3D.new()
 		coin.set_script(coin_script)
 		
 		var mesh := MeshInstance3D.new()
-		var sphere := SphereMesh.new()
-		sphere.radius = 0.35
-		sphere.height = 0.7
-		sphere.radial_segments = 32
-		sphere.rings = 16
-		mesh.mesh = sphere
+		mesh.mesh = shared_sphere
 		mesh.material_override = coin_mat
 		coin.add_child(mesh)
 		
